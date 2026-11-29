@@ -1,0 +1,24 @@
+name: Publish signed Sanad installers
+on:
+  push:
+    branches: ['incoming/v*']
+permissions:
+  contents: write
+concurrency:
+  group: sanad-public-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '26.3.0'
+      - name: Verify signature and publish only signed assets
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node publish-release.mjs
